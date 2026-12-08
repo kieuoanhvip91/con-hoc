@@ -26,6 +26,9 @@ button,input,select,textarea{font:inherit;color:inherit}.hidden{display:none!imp
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;padding:10px 16px;border-radius:12px;z-index:9}
 .del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
 details summary{cursor:pointer;font-weight:600}
+.ic{vertical-align:-5px;flex:none}.chip .ic{vertical-align:-3px}h3{display:flex;align-items:center;gap:8px}summary .ic{vertical-align:-6px;margin-right:4px}
+.tile{width:44px;height:44px;border-radius:14px;border:2px solid var(--ink);display:grid;place-items:center;flex:none}
+.tab b{display:grid!important;place-items:center;height:30px}
 </style>
 </head>
 <body>
@@ -45,7 +48,26 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const sb = createClient('https://adfbdlrdjnuppooizigv.supabase.co', 'sb_publishable_MuRXH0X6Ml3jUgzl2XGg9w_lQKFbY6K');
 const OWNER = 'kieuoanh0912@gmail.com';
 const KINDS = ['Hoạt động','Đồ chơi','Sách','App','Web','Nghiên cứu'];
-const KI = {'Hoạt động':'🎲','Đồ chơi':'🧩','Sách':'📚','App':'📱','Web':'🌐','Nghiên cứu':'🔬'};
+// Icon phẳng 2D, viền navy, nền pastel (chị yêu cầu 08/12: thêm icon cho sinh động)
+const SV = (b,n=22) => `<svg class="ic" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="#172F57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IC = {
+  sun:'<circle cx="12" cy="12" r="4.5" fill="#FFE7A3"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15" rx="3" fill="#EAF4FD"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1.3" fill="#F9C8D8"/>',
+  book:'<path d="M4 5.5c2.5-1 5-1 8 .8v13c-3-1.8-5.5-1.8-8-.8z" fill="#CDEBD9"/><path d="M20 5.5c-2.5-1-5-1-8 .8v13c3-1.8 5.5-1.8 8-.8z" fill="#F9C8D8"/>',
+  note:'<rect x="4.5" y="3.5" width="13" height="17" rx="2.5" fill="#fff"/><path d="M8 8h6M8 12h4"/><path d="M14 19l5.5-5.5 1.8 1.8L15.8 20.8H14z" fill="#FFE7A3"/>',
+  bulb:'<path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" fill="#FFE7A3"/><path d="M9.5 19h5M10.5 21.5h3"/>',
+  plus:'<circle cx="12" cy="12" r="9" fill="#CDEBD9"/><path d="M12 8v8M8 12h8"/>',
+  dice:'<rect x="4" y="4" width="16" height="16" rx="4" fill="#F9C8D8"/><circle cx="9" cy="9" r="1.2" fill="#172F57"/><circle cx="15" cy="15" r="1.2" fill="#172F57"/><circle cx="15" cy="9" r="1.2" fill="#172F57"/><circle cx="9" cy="15" r="1.2" fill="#172F57"/>',
+  puzzle:'<path d="M5 8h3.2a2.2 2.2 0 1 1 4.4 0H16v3.2a2.2 2.2 0 1 1 0 4.4V19H5z" fill="#CDEBD9"/>',
+  phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="3" fill="#EAF4FD"/><path d="M10.5 18h3"/>',
+  globe:'<circle cx="12" cy="12" r="9" fill="#EAF4FD"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+  flask:'<path d="M9.5 3h5M10.5 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L13.5 9V3"/><path d="M7.2 15h9.6l2.2 4a1.5 1.5 0 0 1-1.3 2H6.3a1.5 1.5 0 0 1-1.3-2z" fill="#F9C8D8"/>',
+  star:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" fill="#FFE7A3"/>',
+};
+const ic = (k,n) => SV(IC[k],n);
+const tile = (k,bg) => `<span class="tile" style="background:${bg||'#EAF4FD'}">${ic(k,24)}</span>`;
+const KI = {'Hoạt động':'dice','Đồ chơi':'puzzle','Sách':'book','App':'phone','Web':'globe','Nghiên cứu':'flask'};
+const KB = {'Hoạt động':'#FFF0F5','Đồ chơi':'#EEF8F2','Sách':'#FFF0F5','App':'#EAF4FD','Web':'#EAF4FD','Nghiên cứu':'#FFF7DD'};
 const STAT = ['Gợi ý','Muốn mua','Đã có'];
 const DN = ['','T2','T3','T4','T5','T6','T7','CN'];
 const $ = s => document.querySelector(s);
@@ -77,12 +99,12 @@ sb.auth.onAuthStateChange(async (_e,s) => {
   if(s && !S.booted){ S.booted=1; await refresh(); }
 });
 
-const PAGES=[['today','☀️','Hôm nay'],['cal','🗓️','Lịch'],['lib','🧮','Thư viện'],['log','📝','Nhật ký']];
+const PAGES=[['today','sun','Hôm nay'],['cal','cal','Lịch'],['lib','book','Thư viện'],['log','note','Nhật ký']];
 const subjects = () => [...new Set(['Toán',...S.res.map(r=>r.subject),...S.ev.map(e=>e.subject)])];
 window.go = p => { S.page=p; render(); scrollTo(0,0); };
 window.set = (k,v) => { S[k]=v; render(); };
 function render(){
-  $('#tab').innerHTML = PAGES.map(([k,i,l])=>`<button class="${S.page===k?'on':''}" onclick="go('${k}')"><b>${i}</b>${l}</button>`).join('');
+  $('#tab').innerHTML = PAGES.map(([k,i,l])=>`<button class="${S.page===k?'on':''}" onclick="go('${k}')"><b>${ic(i,24)}</b>${l}</button>`).join('');
   $('#main').innerHTML = ({today:pToday,cal:pCal,lib:pLib,log:pLog})[S.page]();
 }
 const evRow = (e,del) => `<div class="item"><div><b>${esc(e.title)}</b> <span class="tag">${esc(e.subject)}</span>
@@ -95,17 +117,17 @@ function pToday(){
   const acts = S.res.filter(r=>r.kind==='Hoạt động');
   const pick = acts.length ? acts[(new Date().getDate())%acts.length] : null; // gợi ý xoay vòng theo ngày
   return `<h1>Hôm nay · ${DN[dow()]} ${today().split('-').reverse().slice(0,2).join('/')}</h1>
-  <div class="card"><h3>🗓️ Lịch của con</h3>${td.length?td.map(e=>evRow(e)).join(''):'<p class="muted small">Hôm nay không có lịch cố định.</p>'}</div>
-  ${pick?`<div class="card"><h3>💡 Gợi ý chơi hôm nay</h3><b>${esc(pick.name)}</b><p class="small" style="margin:4px 0 8px">${esc(pick.note)}</p>
+  <div class="card"><h3>${ic('cal')} Lịch của con</h3>${td.length?td.map(e=>evRow(e)).join(''):'<p class="muted small">Hôm nay không có lịch cố định.</p>'}</div>
+  ${pick?`<div class="card"><h3>${ic('bulb')} Gợi ý chơi hôm nay</h3><b>${esc(pick.name)}</b><p class="small" style="margin:4px 0 8px">${esc(pick.note)}</p>
     <button class="btn sm pri" onclick="quickLog(${pick.id})">Đã chơi ✓</button></div>`:''}
-  <div class="card"><h3>📝 Con đã làm hôm nay</h3>${done.length?done.map(logRow).join(''):'<p class="muted small">Chưa ghi gì.</p>'}
+  <div class="card"><h3>${ic('note')} Con đã làm hôm nay</h3>${done.length?done.map(logRow).join(''):'<p class="muted small">Chưa ghi gì.</p>'}
     <button class="btn sm" style="margin-top:8px" onclick="go('log')">+ Ghi thêm</button></div>`;
 }
 
 function pCal(){
   return `<h1>Lịch học & hoạt động</h1>
   ${[1,2,3,4,5,6,7].map(d=>{const l=S.ev.filter(e=>e.active&&e.days.includes(d)); return l.length?`<div class="card"><h3>${DN[d]}</h3>${l.map(e=>evRow(e,1)).join('')}</div>`:''}).join('')||'<p class="muted">Chưa có lịch. Thêm ở dưới.</p>'}
-  <div class="card"><h3>➕ Thêm lịch cố định</h3>
+  <div class="card"><h3>${ic('plus')} Thêm lịch cố định</h3>
     <input id="et" class="in" placeholder="Tên (vd Lớp Toán tư duy, Bơi)">
     <div class="g2"><input id="es" class="in" placeholder="Môn/mảng" value="${esc(S.subj)}" list="subs"><input id="ep" class="in" placeholder="Địa điểm"></div>
     <div class="chips" id="edays">${[1,2,3,4,5,6,7].map(d=>`<button class="chip" data-d="${d}" onclick="this.classList.toggle('on')">${DN[d]}</button>`).join('')}</div>
@@ -124,7 +146,7 @@ window.addEv = async () => {
 
 function resRow(r){
   const st = r.status==='Đã có'?'own':r.status==='Muốn mua'?'want':'';
-  return `<div class="item"><div><b>${KI[r.kind]||''} ${esc(r.name)}</b>
+  return `<div class="item">${tile(KI[r.kind]||'star',KB[r.kind])}<div style="flex:1"><b>${esc(r.name)}</b>
     ${r.note?`<div class="small">${esc(r.note)}</div>`:''}
     <div class="small muted">${[r.price,r.shop].filter(Boolean).map(esc).join(' · ')}${r.url?` · <a href="${safeUrl(r.url)}" target="_blank" rel="noopener">Mở link ↗</a>`:''}</div></div>
     <div style="text-align:right">${['Hoạt động','Nghiên cứu','Web'].includes(r.kind)?'':`<button class="tag ${st}" style="border:0;cursor:pointer" onclick="cycle(${r.id})">${esc(r.status)}</button>`}
@@ -135,10 +157,10 @@ function pLib(){
   return `<h1>Thư viện học tập</h1>
   <div class="chips">${subjects().map(s=>`<button class="chip ${S.subj===s?'on':''}" onclick="set('subj','${esc(s)}')">${esc(s)}</button>`).join('')}</div>
   <div class="chips"><button class="chip ${!S.kind?'on':''}" onclick="set('kind','')">Tất cả ${all.length}</button>
-    ${KINDS.map(k=>{const n=all.filter(r=>r.kind===k).length; return n?`<button class="chip ${S.kind===k?'on':''}" onclick="set('kind','${k}')">${KI[k]} ${k} ${n}</button>`:''}).join('')}</div>
-  ${S.subj==='Toán'&&!S.kind?`<div class="card small"><b>Nguyên tắc (từ nghiên cứu):</b> cho bé tiếp xúc toán qua chơi, nói chuyện, đọc sách hằng ngày. Không cần học trước phép tính hay bài giấy lớp 1. Mẹ nói về toán vui vẻ, không ép.</div>`:''}
+    ${KINDS.map(k=>{const n=all.filter(r=>r.kind===k).length; return n?`<button class="chip ${S.kind===k?'on':''}" onclick="set('kind','${k}')">${ic(KI[k],16)} ${k} ${n}</button>`:''}).join('')}</div>
+  ${S.subj==='Toán'&&!S.kind?`<div class="card small">${ic('bulb',18)} <b>Nguyên tắc (từ nghiên cứu):</b> cho bé tiếp xúc toán qua chơi, nói chuyện, đọc sách hằng ngày. Không cần học trước phép tính hay bài giấy lớp 1. Mẹ nói về toán vui vẻ, không ép.</div>`:''}
   <div class="card">${L.length?L.map(resRow).join(''):'<p class="muted small">Chưa có mục nào.</p>'}</div>
-  <details class="card"><summary>➕ Thêm mục / môn mới</summary>
+  <details class="card"><summary>${ic('plus')} Thêm mục / môn mới</summary>
     <div class="g2"><input id="rs" class="in" placeholder="Môn" value="${esc(S.subj)}"><select id="rk" class="in">${KINDS.map(k=>`<option ${k===S.kind?'selected':''}>${k}</option>`).join('')}</select></div>
     <input id="rn" class="in" placeholder="Tên"><input id="ru" class="in" placeholder="Link (https://…)" inputmode="url">
     <div class="g2"><input id="rp" class="in" placeholder="Giá"><input id="rh" class="in" placeholder="Nơi bán"></div>
@@ -163,14 +185,14 @@ const logRow = l => `<div class="item"><div><b>${esc(l.title)}</b> <span class="
 function pLog(){
   const acts=S.res.filter(r=>r.kind!=='Nghiên cứu');
   return `<h1>Nhật ký của con</h1>
-  <div class="card"><h3>➕ Con vừa học/chơi gì?</h3>
+  <div class="card"><h3>${ic('plus')} Con vừa học/chơi gì?</h3>
     <select id="lr" class="in" onchange="const o=this.selectedOptions[0];if(this.value){$('#lt').value=o.text;$('#ls').value=o.dataset.s}"><option value="">— Chọn từ thư viện (tuỳ chọn) —</option>
       ${acts.map(r=>`<option value="${r.id}" data-s="${esc(r.subject)}">${esc(r.name)}</option>`).join('')}</select>
     <input id="lt" class="in" placeholder="Hoạt động">
     <div class="g2"><input id="ls" class="in" placeholder="Môn" value="${esc(S.subj)}"><input id="lm" class="in" type="number" inputmode="numeric" placeholder="Số phút"></div>
     <div class="g2"><input id="ld" class="in" type="date" value="${today()}"><input id="ln" class="in" placeholder="Con thế nào? (tuỳ chọn)"></div>
     <button class="btn pri" style="width:100%;margin-top:10px" onclick="addLog()">Lưu</button></div>
-  <div class="card"><h3>Gần đây</h3>${S.log.length?S.log.map(logRow).join(''):'<p class="muted small">Chưa có ghi chép.</p>'}</div>`;
+  <div class="card"><h3>${ic('star')} Gần đây</h3>${S.log.length?S.log.map(logRow).join(''):'<p class="muted small">Chưa có ghi chép.</p>'}</div>`;
 }
 window.$ = $;
 window.addLog = async () => {
