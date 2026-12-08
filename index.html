@@ -3,24 +3,25 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tí hon Học</title>
-<meta name="apple-mobile-web-app-title" content="Con học"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#174B3A">
+<meta name="apple-mobile-web-app-title" content="Con học"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#335D8A"><link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--brand:#174B3A;--brand-50:#EEE5D6;--act:#D65F32;--sage:#A8B99C;--bg:#F7F4ED;--line:#E6DFD1;--muted:#7A7F74;--red:#B42318}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 'Be Vietnam Pro',system-ui,sans-serif;color:var(--brand);background:var(--bg)}
+/* Navy Pastel (chị gửi 08/12/2026): 70% nền+navy, 20% hồng/mint, 10% vàng */
+:root{--brand:#335D8A;--ink:#172F57;--brand-50:#EAF4FD;--pink:#F9C8D8;--mint:#CDEBD9;--yellow:#FFE7A3;--bg:#FFF9F6;--line:#E3E8F0;--muted:#6B7280;--red:#B42318}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 button,input,select,textarea{font:inherit;color:inherit}.hidden{display:none!important}a{color:var(--brand)}
 .wrap{max-width:640px;margin:0 auto;padding:16px 14px calc(80px + env(safe-area-inset-bottom))}
-.card{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(23,75,58,.05),0 4px 14px rgba(23,75,58,.06);padding:16px;margin-bottom:14px}
+.card{background:#fff;border-radius:18px;border:1.5px solid var(--line);padding:16px;margin-bottom:14px}
 .in{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:0;margin-top:8px}.in:focus{border-color:var(--brand)}
-.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--brand-50)}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--brand-50);color:var(--brand)}
 .btn.pri{background:var(--brand);color:#fff}.btn.sm{padding:5px 10px;font-size:13px;border-radius:9px}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.g2>*{min-width:0}
-.muted{color:var(--muted)}.small{font-size:13px}h1{font-size:22px;margin:4px 0 14px}h3{margin:0 0 10px;font-size:16px}
+.muted{color:var(--muted)}.small{font-size:13px}h1{font-size:21px;margin:4px 0 14px;padding:18px 16px;border-radius:18px;color:#fff;background:linear-gradient(120deg,#335D8A,#6F9CC9 75%,#EAF4FD)}h3{margin:0 0 10px;font-size:16px;color:var(--brand)}
 .item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0}.item>div:first-child{min-width:0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;cursor:pointer;font-size:13px}.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-.tag{font-size:12px;border-radius:8px;padding:1px 7px;background:var(--brand-50);white-space:nowrap}.tag.own{background:var(--sage);color:#fff}.tag.want{background:var(--act);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;cursor:pointer;font-size:13px}.chip.on{background:var(--pink);color:var(--ink);border-color:var(--pink);font-weight:600}
+.tag{font-size:12px;border-radius:8px;padding:1px 7px;background:var(--brand-50);color:var(--brand);white-space:nowrap}.tag.own{background:var(--mint);color:var(--ink)}.tag.want{background:var(--yellow);color:var(--ink)}
 .tab{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
-.tab button{flex:1;border:0;background:none;font-size:12px;font-weight:600;color:var(--muted);padding:6px 0}.tab button.on{color:var(--brand)}.tab b{display:block;font-size:20px}
+.tab button{flex:1;border:0;background:none;font-size:12px;font-weight:600;color:var(--muted);padding:6px 0}.tab button.on{color:var(--brand)}.tab button.on b{background:var(--brand-50);border-radius:12px;margin:0 22%}.tab b{display:block;font-size:20px}
 .login{min-height:100vh;display:grid;place-items:center;padding:20px}.login .card{width:100%;max-width:360px;text-align:center}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;padding:10px 16px;border-radius:12px;z-index:9}
 .del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
@@ -29,7 +30,7 @@ details summary{cursor:pointer;font-weight:600}
 </head>
 <body>
 <div id="login" class="login hidden"><div class="card">
-  <div style="font-size:40px">🧮</div><h2 style="margin:4px 0">Tí hon Học</h2>
+  <img src="icon-180.png" alt="" width="72" height="72" style="border-radius:18px"><h2 style="margin:4px 0">Tí hon Học</h2>
   <p class="muted small">Dùng cùng email & mật khẩu với Tí hon Studio</p>
   <input id="lemail" class="in" type="email" value="kieuoanh0912@gmail.com" autocomplete="email">
   <input id="lpass" class="in" type="password" placeholder="Mật khẩu" autocomplete="current-password" onkeydown="event.key==='Enter'&&login()">
