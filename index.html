@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tí hon Học</title>
+<meta name="apple-mobile-web-app-title" content="Con học"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#174B3A">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#174B3A;--brand-50:#EEE5D6;--act:#D65F32;--sage:#A8B99C;--bg:#F7F4ED;--line:#E6DFD1;--muted:#7A7F74;--red:#B42318}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 'Be Vietnam Pro',system-ui,sans-serif;color:var(--brand);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}.hidden{display:none!important}a{color:var(--brand)}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px calc(80px + env(safe-area-inset-bottom))}
+.card{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(23,75,58,.05),0 4px 14px rgba(23,75,58,.06);padding:16px;margin-bottom:14px}
+.in{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:0;margin-top:8px}.in:focus{border-color:var(--brand)}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--brand-50)}
+.btn.pri{background:var(--brand);color:#fff}.btn.sm{padding:5px 10px;font-size:13px;border-radius:9px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.g2>*{min-width:0}
+.muted{color:var(--muted)}.small{font-size:13px}h1{font-size:22px;margin:4px 0 14px}h3{margin:0 0 10px;font-size:16px}
+.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0}.item>div:first-child{min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;cursor:pointer;font-size:13px}.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tag{font-size:12px;border-radius:8px;padding:1px 7px;background:var(--brand-50);white-space:nowrap}.tag.own{background:var(--sage);color:#fff}.tag.want{background:var(--act);color:#fff}
+.tab{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.tab button{flex:1;border:0;background:none;font-size:12px;font-weight:600;color:var(--muted);padding:6px 0}.tab button.on{color:var(--brand)}.tab b{display:block;font-size:20px}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}.login .card{width:100%;max-width:360px;text-align:center}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;padding:10px 16px;border-radius:12px;z-index:9}
+.del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<div id="login" class="login hidden"><div class="card">
+  <div style="font-size:40px">🧮</div><h2 style="margin:4px 0">Tí hon Học</h2>
+  <p class="muted small">Dùng cùng email & mật khẩu với Tí hon Studio</p>
+  <input id="lemail" class="in" type="email" value="kieuoanh0912@gmail.com" autocomplete="email">
+  <input id="lpass" class="in" type="password" placeholder="Mật khẩu" autocomplete="current-password" onkeydown="event.key==='Enter'&&login()">
+  <button class="btn pri" style="width:100%;margin-top:12px" onclick="login()">Đăng nhập</button>
+  <p id="lmsg" class="small muted"></p>
+</div></div>
+<div id="app" class="hidden"><div class="wrap" id="main"></div><nav class="tab" id="tab"></nav></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// Khoá publishable công khai; dữ liệu bảo vệ bằng RLS is_owner() (chỉ email chủ).
+const sb = createClient('https://adfbdlrdjnuppooizigv.supabase.co', 'sb_publishable_MuRXH0X6Ml3jUgzl2XGg9w_lQKFbY6K');
+const OWNER = 'kieuoanh0912@gmail.com';
+const KINDS = ['Hoạt động','Đồ chơi','Sách','App','Web','Nghiên cứu'];
+const KI = {'Hoạt động':'🎲','Đồ chơi':'🧩','Sách':'📚','App':'📱','Web':'🌐','Nghiên cứu':'🔬'};
+const STAT = ['Gợi ý','Muốn mua','Đã có'];
+const DN = ['','T2','T3','T4','T5','T6','T7','CN'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//.test(u||'') ? esc(u) : '';
+const today = () => new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const dow = () => (new Date().getDay()+6)%7+1; // 1=T2..7=CN
+const hm = t => t ? t.slice(0,5) : '';
+const S = {page:'today', subj:'Toán', kind:'', ev:[], res:[], log:[]};
+const toast = t => { const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),1800); };
+const err = e => { if(e){ toast('Lỗi: '+e.message); throw e; } };
+
+async function load(){
+  const [a,b,c] = await Promise.all([
+    sb.from('kid_event').select('*').order('t_from',{nullsFirst:false}),
+    sb.from('kid_res').select('*').order('id'),
+    sb.from('kid_log').select('*').order('d',{ascending:false}).order('id',{ascending:false}).limit(60)]);
+  [a,b,c].forEach(x=>err(x.error)); S.ev=a.data; S.res=b.data; S.log=c.data;
+}
+const refresh = async () => { await load(); render(); };
+window.login = async () => {
+  const email=$('#lemail').value.trim().toLowerCase();
+  if(email!==OWNER) return $('#lmsg').textContent='Email này không có quyền.';
+  const {error}=await sb.auth.signInWithPassword({email,password:$('#lpass').value});
+  if(error) $('#lmsg').textContent='Sai mật khẩu (dùng mật khẩu của Tí hon Studio).';
+};
+sb.auth.onAuthStateChange(async (_e,s) => {
+  $('#login').classList.toggle('hidden',!!s); $('#app').classList.toggle('hidden',!s);
+  if(s && !S.booted){ S.booted=1; await refresh(); }
+});
+
+const PAGES=[['today','☀️','Hôm nay'],['cal','🗓️','Lịch'],['lib','🧮','Thư viện'],['log','📝','Nhật ký']];
+const subjects = () => [...new Set(['Toán',...S.res.map(r=>r.subject),...S.ev.map(e=>e.subject)])];
+window.go = p => { S.page=p; render(); scrollTo(0,0); };
+window.set = (k,v) => { S[k]=v; render(); };
+function render(){
+  $('#tab').innerHTML = PAGES.map(([k,i,l])=>`<button class="${S.page===k?'on':''}" onclick="go('${k}')"><b>${i}</b>${l}</button>`).join('');
+  $('#main').innerHTML = ({today:pToday,cal:pCal,lib:pLib,log:pLog})[S.page]();
+}
+const evRow = (e,del) => `<div class="item"><div><b>${esc(e.title)}</b> <span class="tag">${esc(e.subject)}</span>
+  <div class="small muted">${e.days.map(d=>DN[d]).join(', ')}${e.t_from?' · '+hm(e.t_from)+(e.t_to?'–'+hm(e.t_to):''):''}${e.place?' · '+esc(e.place):''}</div>
+  ${e.note?`<div class="small">${esc(e.note)}</div>`:''}</div>${del?`<button class="del" onclick="delRow('kid_event',${e.id})">✕</button>`:''}</div>`;
+
+function pToday(){
+  const td = S.ev.filter(e=>e.active && e.days.includes(dow()));
+  const done = S.log.filter(l=>l.d===today());
+  const acts = S.res.filter(r=>r.kind==='Hoạt động');
+  const pick = acts.length ? acts[(new Date().getDate())%acts.length] : null; // gợi ý xoay vòng theo ngày
+  return `<h1>Hôm nay · ${DN[dow()]} ${today().split('-').reverse().slice(0,2).join('/')}</h1>
+  <div class="card"><h3>🗓️ Lịch của con</h3>${td.length?td.map(e=>evRow(e)).join(''):'<p class="muted small">Hôm nay không có lịch cố định.</p>'}</div>
+  ${pick?`<div class="card"><h3>💡 Gợi ý chơi hôm nay</h3><b>${esc(pick.name)}</b><p class="small" style="margin:4px 0 8px">${esc(pick.note)}</p>
+    <button class="btn sm pri" onclick="quickLog(${pick.id})">Đã chơi ✓</button></div>`:''}
+  <div class="card"><h3>📝 Con đã làm hôm nay</h3>${done.length?done.map(logRow).join(''):'<p class="muted small">Chưa ghi gì.</p>'}
+    <button class="btn sm" style="margin-top:8px" onclick="go('log')">+ Ghi thêm</button></div>`;
+}
+
+function pCal(){
+  return `<h1>Lịch học & hoạt động</h1>
+  ${[1,2,3,4,5,6,7].map(d=>{const l=S.ev.filter(e=>e.active&&e.days.includes(d)); return l.length?`<div class="card"><h3>${DN[d]}</h3>${l.map(e=>evRow(e,1)).join('')}</div>`:''}).join('')||'<p class="muted">Chưa có lịch. Thêm ở dưới.</p>'}
+  <div class="card"><h3>➕ Thêm lịch cố định</h3>
+    <input id="et" class="in" placeholder="Tên (vd Lớp Toán tư duy, Bơi)">
+    <div class="g2"><input id="es" class="in" placeholder="Môn/mảng" value="${esc(S.subj)}" list="subs"><input id="ep" class="in" placeholder="Địa điểm"></div>
+    <div class="chips" id="edays">${[1,2,3,4,5,6,7].map(d=>`<button class="chip" data-d="${d}" onclick="this.classList.toggle('on')">${DN[d]}</button>`).join('')}</div>
+    <div class="g2"><input id="ef" class="in" type="time"><input id="eto" class="in" type="time"></div>
+    <input id="en" class="in" placeholder="Ghi chú (tuỳ chọn)">
+    <button class="btn pri" style="width:100%;margin-top:10px" onclick="addEv()">Lưu</button></div>
+  <datalist id="subs">${subjects().map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`;
+}
+window.addEv = async () => {
+  const title=$('#et').value.trim(), days=[...document.querySelectorAll('#edays .on')].map(b=>+b.dataset.d);
+  if(!title||!days.length) return toast('Cần tên và ít nhất 1 ngày');
+  err((await sb.from('kid_event').insert({title,days,subject:$('#es').value.trim()||'Khác',place:$('#ep').value.trim()||null,
+    t_from:$('#ef').value||null,t_to:$('#eto').value||null,note:$('#en').value.trim()||null})).error);
+  toast('Đã lưu'); refresh();
+};
+
+function resRow(r){
+  const st = r.status==='Đã có'?'own':r.status==='Muốn mua'?'want':'';
+  return `<div class="item"><div><b>${KI[r.kind]||''} ${esc(r.name)}</b>
+    ${r.note?`<div class="small">${esc(r.note)}</div>`:''}
+    <div class="small muted">${[r.price,r.shop].filter(Boolean).map(esc).join(' · ')}${r.url?` · <a href="${safeUrl(r.url)}" target="_blank" rel="noopener">Mở link ↗</a>`:''}</div></div>
+    <div style="text-align:right">${['Hoạt động','Nghiên cứu','Web'].includes(r.kind)?'':`<button class="tag ${st}" style="border:0;cursor:pointer" onclick="cycle(${r.id})">${esc(r.status)}</button>`}
+    <div><button class="del" onclick="delRow('kid_res',${r.id})">✕</button></div></div></div>`;
+}
+function pLib(){
+  const all = S.res.filter(r=>r.subject===S.subj), L = all.filter(r=>!S.kind||r.kind===S.kind);
+  return `<h1>Thư viện học tập</h1>
+  <div class="chips">${subjects().map(s=>`<button class="chip ${S.subj===s?'on':''}" onclick="set('subj','${esc(s)}')">${esc(s)}</button>`).join('')}</div>
+  <div class="chips"><button class="chip ${!S.kind?'on':''}" onclick="set('kind','')">Tất cả ${all.length}</button>
+    ${KINDS.map(k=>{const n=all.filter(r=>r.kind===k).length; return n?`<button class="chip ${S.kind===k?'on':''}" onclick="set('kind','${k}')">${KI[k]} ${k} ${n}</button>`:''}).join('')}</div>
+  ${S.subj==='Toán'&&!S.kind?`<div class="card small"><b>Nguyên tắc (từ nghiên cứu):</b> cho bé tiếp xúc toán qua chơi, nói chuyện, đọc sách hằng ngày. Không cần học trước phép tính hay bài giấy lớp 1. Mẹ nói về toán vui vẻ, không ép.</div>`:''}
+  <div class="card">${L.length?L.map(resRow).join(''):'<p class="muted small">Chưa có mục nào.</p>'}</div>
+  <details class="card"><summary>➕ Thêm mục / môn mới</summary>
+    <div class="g2"><input id="rs" class="in" placeholder="Môn" value="${esc(S.subj)}"><select id="rk" class="in">${KINDS.map(k=>`<option ${k===S.kind?'selected':''}>${k}</option>`).join('')}</select></div>
+    <input id="rn" class="in" placeholder="Tên"><input id="ru" class="in" placeholder="Link (https://…)" inputmode="url">
+    <div class="g2"><input id="rp" class="in" placeholder="Giá"><input id="rh" class="in" placeholder="Nơi bán"></div>
+    <input id="rnote" class="in" placeholder="Ghi chú / cách dùng">
+    <button class="btn pri" style="width:100%;margin-top:10px" onclick="addRes()">Lưu</button></details>`;
+}
+window.addRes = async () => {
+  const name=$('#rn').value.trim(), url=$('#ru').value.trim();
+  if(!name) return toast('Cần tên'); if(url&&!safeUrl(url)) return toast('Link phải bắt đầu bằng https://');
+  const subject=$('#rs').value.trim()||'Toán';
+  err((await sb.from('kid_res').insert({subject,kind:$('#rk').value,name,url:url||null,price:$('#rp').value.trim()||null,
+    shop:$('#rh').value.trim()||null,note:$('#rnote').value.trim()||null})).error);
+  S.subj=subject; toast('Đã lưu'); refresh();
+};
+window.cycle = async id => { const r=S.res.find(x=>x.id===id), s=STAT[(STAT.indexOf(r.status)+1)%3];
+  err((await sb.from('kid_res').update({status:s}).eq('id',id)).error); r.status=s; render(); };
+window.delRow = async (t,id) => { if(!confirm('Xoá mục này?')) return; err((await sb.from(t).delete().eq('id',id)).error); refresh(); };
+
+const logRow = l => `<div class="item"><div><b>${esc(l.title)}</b> <span class="tag">${esc(l.subject)}</span>
+  <div class="small muted">${l.d.split('-').reverse().join('/')}${l.minutes?' · '+l.minutes+' phút':''}</div>${l.note?`<div class="small">${esc(l.note)}</div>`:''}</div>
+  <button class="del" onclick="delRow('kid_log',${l.id})">✕</button></div>`;
+function pLog(){
+  const acts=S.res.filter(r=>r.kind!=='Nghiên cứu');
+  return `<h1>Nhật ký của con</h1>
+  <div class="card"><h3>➕ Con vừa học/chơi gì?</h3>
+    <select id="lr" class="in" onchange="const o=this.selectedOptions[0];if(this.value){$('#lt').value=o.text;$('#ls').value=o.dataset.s}"><option value="">— Chọn từ thư viện (tuỳ chọn) —</option>
+      ${acts.map(r=>`<option value="${r.id}" data-s="${esc(r.subject)}">${esc(r.name)}</option>`).join('')}</select>
+    <input id="lt" class="in" placeholder="Hoạt động">
+    <div class="g2"><input id="ls" class="in" placeholder="Môn" value="${esc(S.subj)}"><input id="lm" class="in" type="number" inputmode="numeric" placeholder="Số phút"></div>
+    <div class="g2"><input id="ld" class="in" type="date" value="${today()}"><input id="ln" class="in" placeholder="Con thế nào? (tuỳ chọn)"></div>
+    <button class="btn pri" style="width:100%;margin-top:10px" onclick="addLog()">Lưu</button></div>
+  <div class="card"><h3>Gần đây</h3>${S.log.length?S.log.map(logRow).join(''):'<p class="muted small">Chưa có ghi chép.</p>'}</div>`;
+}
+window.$ = $;
+window.addLog = async () => {
+  const title=$('#lt').value.trim(), m=parseInt($('#lm').value)||null; if(!title) return toast('Cần tên hoạt động');
+  err((await sb.from('kid_log').insert({title,subject:$('#ls').value.trim()||'Toán',minutes:m&&Math.min(600,Math.max(1,m)),
+    d:$('#ld').value||today(),note:$('#ln').value.trim()||null,res_id:+$('#lr').value||null})).error);
+  toast('Đã ghi'); refresh();
+};
+window.quickLog = async id => { const r=S.res.find(x=>x.id===id);
+  err((await sb.from('kid_log').insert({title:r.name,subject:r.subject,res_id:id})).error); toast('Đã ghi'); refresh(); };
+</script>
+</body>
+</html>
